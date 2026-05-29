@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetMon — Network Monitor (Prototype Dummy)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --bg2: rgba(24, 28, 39, 0.65);
+      --bg3: rgba(30, 35, 51, 0.7);
+      --border: rgba(255, 255, 255, 0.08);
+      --border2: rgba(255, 255, 255, 0.15);
+      --text: #e8eaf0;
+      --muted: #8a94af;
+      --dim: #545c75;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --yellow: #facc15;
+      --yellow-bg: rgba(250, 204, 21, 0.15);
+      --orange: #fb923c;
+      --orange-bg: rgba(251, 146, 60, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.15);
+      --radius: 10px;
+      --radius-lg: 16px;
+      --glass-blur: blur(16px);
+      --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, rgba(15, 17, 23, 0.8) 0%, rgba(5, 7, 10, 0.95) 100%);
+      z-index: -1;
+    }
+
+    .shell {
+      max-width: 95%;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    /* ── Main Grid ── */
+    .main-grid {
+      display: flex;
+      flex-direction: row;
+      gap: 20px;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .content-area {
+      flex: 1 1 0%;
+      min-width: 0;
+    }
+
+    .sidebar {
+      flex: 0 0 320px;
+      width: 320px;
+      background: var(--bg2);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 180px);
+      position: sticky;
+      top: 20px;
+    }
+
+    /* ── Header ── */
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--blue-bg);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: sans-serif;
+      font-weight: 400;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 8px 18px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      border-radius: var(--radius);
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.2px;
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      background: #252b3d;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.green {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.3);
+      color: var(--green);
+    }
+
+    .btn.green:hover {
+      background: rgba(34, 197, 94, 0.25);
+    }
+
+    .btn.red {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.2);
+      color: var(--red);
+    }
+
+    .btn.red:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* ── Stats ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg2);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 20px;
+      color: var(--dim);
+      font-size: 11px;
+      font-family: sans-serif;
+      border-top: 1px solid var(--border);
+      letter-spacing: 0.5px;
+    }
+
+    .footer b {
+      color: var(--text);
+    }
+
+    .stat-val.green { color: var(--green); }
+    .stat-val.red { color: var(--red); }
+    .stat-val.yellow { color: var(--yellow); }
+    .stat-val.blue { color: var(--blue); }
+
+    /* ── Add bar ── */
+    .add-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      background: var(--bg2);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .add-bar input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .add-bar input:focus { border-color: var(--blue); }
+    .add-bar input::placeholder { color: var(--dim); }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-label { font-size: 12px; color: var(--muted); font-family: sans-serif; }
+    .toolbar select {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--text);
+      font-family: sans-serif;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .conn-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-family: sans-serif;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .conn-dot.disconnected { background: var(--red); }
+
+    /* ── Table ── */
+    .table-wrap {
+      background: var(--bg2);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .tbl { width: 100%; border-collapse: collapse; }
+    .tbl th {
+      font-size: 11px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 12px 16px;
+      text-align: left;
+      background: rgba(30, 35, 51, 0.4);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tbl td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl tbody tr { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    .tbl tbody tr:hover { background: rgba(255, 255, 255, 0.03); transform: scale(1.002); }
+    .tbl tbody tr.checking { opacity: 0.7; }
+
+    .site-name { font-weight: 600; font-size: 13px; font-family: 'Inter', sans-serif; color: var(--text); }
+    .site-url { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .badge.up_fast { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.3); box-shadow: 0 0 10px rgba(34, 197, 94, 0.1); }
+    .badge.up_slow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(250, 204, 21, 0.3); box-shadow: 0 0 10px rgba(250, 204, 21, 0.1); }
+    .badge.up_veryslow { background: var(--orange-bg); color: var(--orange); border: 1px solid rgba(251, 146, 60, 0.3); box-shadow: 0 0 10px rgba(251, 146, 60, 0.1); }
+    .badge.down { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 0 10px rgba(239, 68, 68, 0.15); }
+    .badge.timeout { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 0 10px rgba(239, 68, 68, 0.12); }
+    .badge.checking { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(59, 130, 246, 0.2); }
+    .badge.error { background: rgba(100, 100, 100, 0.15); color: var(--muted); border: 1px solid var(--border); }
+
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .up_fast .status-dot { background: var(--green); }
+    .up_slow .status-dot { background: var(--yellow); animation: blink 2s infinite; }
+    .up_veryslow .status-dot { background: var(--orange); animation: blink 1.5s infinite; }
+    .down .status-dot { background: var(--red); }
+    .timeout .status-dot { background: var(--red); animation: blink 1s infinite; }
+    .checking .status-dot { background: var(--blue); animation: blink 0.8s infinite; }
+
+    @keyframes blink { 0%, 100% { opacity: 1 } 50% { opacity: 0.3 } }
+
+    /* ── Latency ── */
+    .lat-wrap { display: flex; align-items: center; gap: 8px; }
+    .lat-bar-bg { width: 70px; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+    .lat-bar { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+    .lat-val { font-size: 13px; font-weight: 600; min-width: 60px; }
+    .lat-val.fast { color: var(--green); }
+    .lat-val.med { color: var(--yellow); }
+    .lat-val.slow { color: var(--orange); }
+    .lat-val.err { color: var(--red); }
+
+    /* ── Sparkline ── */
+    .spark { display: flex; gap: 2px; align-items: flex-end; height: 24px; }
+    .spark-bar { width: 8px; border-radius: 2px; flex-shrink: 0; }
+
+    .port-info { font-size: 11px; color: var(--dim); font-family: sans-serif; }
+    .time-cell { font-size: 11px; color: var(--dim); font-family: sans-serif; white-space: nowrap; }
+
+    .del-btn { background: none; border: none; cursor: pointer; color: var(--dim); font-size: 16px; padding: 4px 6px; border-radius: 4px; line-height: 1; transition: all 0.1s; }
+    .del-btn:hover { color: var(--red); background: var(--red-bg); }
+
+    .chk-btn { background: none; border: 1px solid var(--border); cursor: pointer; color: var(--muted); font-size: 12px; padding: 3px 8px; border-radius: 4px; transition: all 0.1s; font-family: sans-serif; }
+    .chk-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); }
+
+    .modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2000; }
+    .modal.hidden { display: none !important; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(15, 17, 23, 0.75); backdrop-filter: blur(6px); }
+    .modal-box { position: relative; z-index: 1; width: min(440px, calc(100vw - 40px)); background: rgba(12, 14, 21, 0.95); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); }
+    .modal-box h3 { margin: 0 0 16px; font-size: 18px; color: var(--text); }
+    .modal-row { display: grid; grid-template-columns: 100px 1fr; gap: 10px 14px; margin-bottom: 14px; align-items: center; }
+    .modal-row label { font-size: 13px; color: var(--muted); font-family: sans-serif; }
+    .modal-row input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); font-size: 13px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+
+    .empty { text-align: center; padding: 48px; color: var(--dim); font-family: sans-serif; }
+
+    /* ── Sidebar ── */
+    .sidebar-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .sidebar-title { font-size: 12px; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.5px; font-family: sans-serif; }
+    .alert-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .alert-item { padding: 14px 16px; background: var(--bg3); border-radius: var(--radius); margin-bottom: 10px; border: 1px solid var(--border2); font-family: 'Inter', sans-serif; animation: slideIn 0.3s ease-out; backdrop-filter: var(--glass-blur); }
+
+    @keyframes slideIn { from { transform: translateX(16px); opacity: 0 } to { transform: translateX(0); opacity: 1 } }
+    .alert-time { font-size: 10px; color: var(--dim); margin-bottom: 3px; }
+    .alert-msg { font-size: 12px; line-height: 1.4; }
+    .alert-msg b { color: var(--blue); }
+    .alert-item.bad { border-left: 3px solid var(--red); }
+    .alert-item.warn { border-left: 3px solid var(--orange); }
+    .alert-item.good { border-left: 3px solid var(--green); }
+
+    /* ── Login Overlay ── */
+    #loginOverlay { position: fixed; inset: 0; background: transparent; backdrop-filter: blur(4px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-box { width: 100%; max-width: 420px; padding: 40px 34px; background: rgba(8, 10, 16, 0.76); backdrop-filter: var(--glass-blur); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; text-align: center; box-shadow: 0 24px 80px rgba(0,0,0,0.35); }
+    .login-box .brand-icon { margin: 0 auto 18px; width: 72px; height: 72px; display: grid; place-items: center; font-size: 32px; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 18px; color: #93c5fd; }
+    .login-box h2 { margin-bottom: 12px; font-size: 26px; font-weight: 800; }
+    .login-subtitle { margin: 0 auto 26px; max-width: 320px; color: rgba(226, 232, 240, 0.75); font-size: 14px; line-height: 1.6; }
+    .login-input { width: 100%; padding: 14px 16px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 14px; color: var(--text); font-size: 15px; font-family: 'Inter', sans-serif; margin-bottom: 22px; outline: none; transition: all 0.2s; }
+    .login-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+    .login-btn { width: 100%; padding: 14px; background: var(--blue); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .login-btn:hover { background: #2563eb; }
+    .login-btn:active { transform: scale(0.98); }
+
+    .hidden { display: none !important; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+  </style>
+</head>
+
+<body>
+
+  <div id="loginOverlay">
+    <div class="login-box">
+      <div class="brand-icon">📡</div>
+      <h2>Masuk ke NetMon (Demo)</h2>
+      <p class="login-subtitle">Gunakan password apa saja untuk masuk ke dalam prototype data dummy ini.</p>
+      <input type="password" id="passInput" class="login-input" placeholder="Masukkan Password (Bebas)" value="admin123" />
+      <button class="login-btn" onclick="tryLogin()">Masuk</button>
+      <div id="loginError" style="color:var(--red);font-size:12px;margin-top:14px;display:none;">Password salah!</div>
+    </div>
+  </div>
+
+  <div class="shell hidden" id="mainApp">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">📡</div>
+        <div>
+          <div class="brand-name">NetMon <span style="font-size: 11px; font-weight:normal; background:var(--blue-bg); padding:2px 6px; border-radius:4px; color:var(--blue)">PROTOTYPE</span></div>
+          <div class="brand-sub">TCP Network Monitor — Local Dummy Simulation</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="soundBtn" onclick="toggleSound()">🔊 On</button>
+        <button class="btn" id="notifBtn" onclick="toggleNotifications()">🔔 Off</button>
+        <button class="btn" onclick="checkAll()">↻ Cek Semua</button>
+        <button class="btn red" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+
+    <div class="stats" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-label">Total</div>
+        <div class="stat-val blue" id="sTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Online</div>
+        <div class="stat-val green" id="sUp">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Masalah</div>
+        <div class="stat-val red" id="sDown">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Latency</div>
+        <div class="stat-val yellow" id="sAvg">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Uptime Rate</div>
+        <div class="stat-val green" id="sUptime">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Public IP</div>
+        <div class="stat-val blue" id="sIp" style="font-size:16px;margin-top:8px;">182.253.44.110</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+
+      <div class="content-area">
+
+        <div class="add-bar" style="gap: 8px; flex-wrap: wrap;">
+          <input id="addInput" type="text" placeholder="URL: https://example.com atau hostname" style="flex: 2; min-width: 200px;" />
+          <div style="display: flex; gap: 4px; align-items: center; background: var(--bg3); padding: 4px 8px; border-radius: var(--radius); border: 1px solid var(--border2);">
+            <span style="font-size: 10px; color: var(--dim); text-transform: uppercase;">Threshold:</span>
+            <input id="tSlow" type="number" value="60" title="Slow (Kuning)" style="width: 55px; background: none; border: none; color: var(--yellow); font-weight: 700; text-align: center; outline: none;" />
+            <span style="color: var(--dim)">/</span>
+            <input id="tVery" type="number" value="100" title="Very Slow (Oranye)" style="width: 55px; background: none; border: none; color: var(--orange); font-weight: 700; text-align: center; outline: none;" />
+            <span style="color: var(--dim)">/</span>
+            <input id="tDown" type="number" value="200" title="Down/Timeout (Merah)" style="width: 55px; background: none; border: none; color: var(--red); font-weight: 700; text-align: center; outline: none;" />
+          </div>
+          <button class="btn green" onclick="addSite()">+ Tambah</button>
+        </div>
+
+        <div class="toolbar">
+          <span class="toolbar-label">Interval auto-cek (Simulasi):</span>
+          <select id="intervalSel" onchange="setGlobalInterval()">
+            <option value="5000">5 detik</option>
+            <option value="10000" selected>10 detik</option>
+            <option value="30000">30 detik</option>
+            <option value="60000">1 menit</option>
+          </select>
+          <span class="toolbar-label" id="lastUpdateLabel"></span>
+          <div class="conn-status">
+            <div class="conn-dot" id="connDot"></div>
+            <span id="connLabel">Terhubung (Simulasi)</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Website</th>
+                <th>Host : Port</th>
+                <th>Limit</th>
+                <th>Latency (TCP)</th>
+                <th>History (20x)</th>
+                <th>Dicek</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <tr>
+                <td colspan="8" class="empty">Menghubungkan ke data simulasi...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+      <div class="sidebar">
+        <div class="sidebar-head">
+          <span class="sidebar-title">Log Masalah (Simulasi Live)</span>
+          <button class="del-btn" style="font-size:12px;" onclick="clearAlerts()">Clear</button>
+        </div>
+        <div class="alert-list" id="alertList">
+          <div id="noAlertPlaceholder" style="text-align:center;color:var(--dim);font-size:11px;margin-top:20px;font-family:sans-serif;">Belum ada laporan masalah.</div>
+        </div>
+      </div>
+      </div>
+    <div class="footer">
+      &copy; 2026 <b>NetMon</b> &bull; Made with ❤️ by <b>Bayu Setiawan</b> (Prototype Version)
+    </div>
+  </div>
+  <div id="thresholdModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="cancelEditThreshold()"></div>
+    <div class="modal-box" tabindex="0">
+      <h3>Edit Threshold</h3>
+      <div class="modal-row">
+        <label for="modalTSlow">Lambat</label>
+        <input id="modalTSlow" type="number" min="1" />
+      </div>
+      <div class="modal-row">
+        <label for="modalTVery">Sangat Lambat</label>
+        <input id="modalTVery" type="number" min="1" />
+      </div>
+      <div class="modal-row">
+        <label for="modalTDown">Down</label>
+        <input id="modalTDown" type="number" min="1" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="cancelEditThreshold()">Batal</button>
+        <button class="btn green" onclick="saveThreshold()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── DATA DUMMY AWAL (SIMULASI SERVER) ───────────────────────────────────
+    let siteData = {
+      1: { id: 1, url: 'https://google.com', label: 'Google Indonesia', t_slow: 40, t_very: 80, t_down: 150 },
+      2: { id: 2, url: 'https://www.facebook.com/', label: 'FACEBOOK', t_slow: 100, t_very: 200, t_down: 500 },
+      3: { id: 3, url: 'https://www.instagram.com/', label: 'Instagram', t_slow: 60, t_very: 120, t_down: 300 },
+      4: { id: 4, url: 'https://www.tiktok.com/', label: 'TikTok', t_slow: 50, t_very: 100, t_down: 250 }
+    };
+
+    let resultData = {
+      1: { id: 1, url: 'https://google.com', label: 'Google Indonesia', status: 'up_fast', latency: 24, port: 443, checkedAt: Date.now() - 2000 },
+      2: { id: 2, url: 'https://www.facebook.com/', label: 'FACEBOOK', status: 'up_slow', latency: 145, port: 443, checkedAt: Date.now() - 4000 },
+      3: { id: 3, url: 'https://www.instagram.com/', label: 'Instagram', status: 'up_slow', latency: 85, port: 443, checkedAt: Date.now() - 6000 },
+      4: { id: 4, url: 'https://www.tiktok.com/', label: 'TikTok', status: 'down', latency: null, port: 443, checkedAt: Date.now() - 8000 }
+    };
+
+    let historyData = {
+      1: [
+        { status: 'up_fast', latency: 22 }, { status: 'up_fast', latency: 25 }, { status: 'up_fast', latency: 24 },
+        { status: 'up_slow', latency: 45 }, { status: 'up_fast', latency: 20 }, { status: 'up_fast', latency: 24 }
+      ],
+      2: [
+        { status: 'up_fast', latency: 35 }, { status: 'up_slow', latency: 120 }, { status: 'up_slow', latency: 145 },
+        { status: 'up_veryslow', latency: 210 }, { status: 'up_slow', latency: 110 }, { status: 'up_slow', latency: 145 }
+      ],
+      3: [
+        { status: 'up_fast', latency: 40 }, { status: 'up_fast', latency: 42 }, { status: 'timeout', latency: null },
+        { status: 'timeout', latency: null }, { status: 'timeout', latency: null }, { status: 'timeout', latency: null }
+      ],
+      4: [
+        { status: 'up_fast', latency: 15 }, { status: 'up_fast', latency: 18 }, { status: 'down', latency: null },
+        { status: 'down', latency: null }, { status: 'down', latency: null }, { status: 'down', latency: null }
+      ]
+    };
+
+    let globalInterval = 10000; // default 10s untuk demo biar kerasa realtime-nya
+    let autoCheckTimer = null;
+    let notificationsEnabled = false;
+    let soundEnabled = true;
+    let editingThresholdId = null;
+    let lastStatus = { 1: 'up_fast', 2: 'up_slow', 3: 'timeout', 4: 'down' };
+    let _speechVoice = null;
+
+    function initSpeechVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const loadVoices = () => {
+        const voices = window.speechSynthesis.getVoices() || [];
+        _speechVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'))
+          || voices.find(v => v.name && /indonesian/i.test(v.name));
+      };
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    initSpeechVoices();
+
+    // ── Auth ──────────────────────────────────────────────────────────────────
+    function tryLogin() {
+      // Prototype menerima password apapun
+      document.getElementById('loginOverlay').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      initSimulation();
+    }
+    document.getElementById('passInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+
+    function logout() {
+      if (autoCheckTimer) clearInterval(autoCheckTimer);
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      document.getElementById('mainApp').classList.add('hidden');
+    }
+
+    // ── Simulasi Engine (Pengganti SSE Backend) ──────────────────────────────
+    function initSimulation() {
+      render();
+      updateStats();
+      startAutoCheckLoop();
+      // Tambah log awal dummy agar kelihatan penuh
+      addAlertLog('Production API Gateway', 'timeout', null);
+      addAlertLog('Staging Server Server', 'down', null);
+    }
+
+    function startAutoCheckLoop() {
+      if (autoCheckTimer) clearInterval(autoCheckTimer);
+      autoCheckTimer = setInterval(() => {
+        simulasikanPengecekanOtomatis();
+      }, globalInterval);
+    }
+
+    function simulasikanPengecekanOtomatis() {
+      Object.keys(siteData).forEach(id => {
+        // Acak hasil test jaringan dummy
+        setTimeout(() => {
+          hitungSatuSiteDummy(id);
+        }, Math.random() * 1500); // delay random seolah olah proses request
+      });
+    }
+
+    function hitungSatuSiteDummy(id) {
+      const site = siteData[id];
+      if (!site) return;
+
+      const rand = Math.random();
+      let status = 'up_fast';
+      let latency = Math.floor(Math.random() * 35) + 10; // 10-45ms default
+
+      if (rand > 0.85) {
+        status = 'timeout';
+        latency = null;
+      } else if (rand > 0.75) {
+        status = 'down';
+        latency = null;
+      } else {
+        // Tentukan status berdasarkan limit threshold site tersebut
+        latency = Math.floor(Math.random() * (site.t_down + 50));
+        if (latency >= site.t_down) {
+          status = 'timeout';
+          latency = null;
+        } else if (latency >= site.t_very) {
+          status = 'up_veryslow';
+        } else if (latency >= site.t_slow) {
+          status = 'up_slow';
+        }
+      }
+
+      const checkedAt = Date.now();
+      const port = site.url.startsWith('https') ? 443 : 80;
+
+      const d = { id, url: site.url, label: site.label, status, latency, port, checkedAt, t_slow: site.t_slow, t_very: site.t_very, t_down: site.t_down };
+      
+      handleStatusChange(d);
+      
+      resultData[id] = d;
+      if (!historyData[id]) historyData[id] = [];
+      historyData[id].push({ status, latency });
+      if (historyData[id].length > 20) historyData[id].shift();
+
+      renderRow(id);
+      updateStats();
+      document.getElementById('lastUpdateLabel').textContent = `Update: ${new Date().toLocaleTimeString('id-ID')}`;
+    }
+
+    // ── Helper UI Formatters ──────────────────────────────────────────────────
+    function statusLabel(s) {
+      return { up_fast: '● Online (cepat)', up_slow: '● Online (lambat)', up_veryslow: '● Online (sangat lambat)', down: '● Down', timeout: '● Timeout', checking: '● Mengecek...', error: '● Error' }[s] || s;
+    }
+
+    function latClass(ms, s) {
+      if (!ms) return 'err';
+      if (s === 'down' || s === 'timeout') return 'err';
+      if (s === 'up_fast') return 'fast';
+      if (s === 'up_slow') return 'med';
+      return 'slow';
+    }
+    function latBarColor(s) { return { up_fast: '#22c55e', up_slow: '#eab308', up_veryslow: '#f97316', timeout: '#ef4444', down: '#ef4444', checking: '#4a5168' }[s] || '#ef4444'; }
+    function latBarWidth(ms, t_down) { if (!ms) return 100; return Math.min(100, Math.round((ms / (t_down || 200)) * 100)); }
+    function sparkColor(s) { return { up_fast: '#22c55e', up_slow: '#eab308', up_veryslow: '#f97316', timeout: '#ef4444', down: '#ef4444' }[s] || '#4a5168'; }
+    function sparkHeight(s, l) { if (!l || s === 'down' || s === 'timeout') return 4; if (s === 'up_fast') return 20; if (s === 'up_slow') return 14; return 8; }
+
+    function timeAgo(ts) {
+      if (!ts) return '—';
+      const s = Math.round((Date.now() - ts) / 1000);
+      if (s < 5) return 'baru saja';
+      if (s < 60) return `${s}d lalu`;
+      return `${Math.round(s / 60)}m lalu`;
+    }
+
+    function hostname(url) { try { return new URL(url).hostname; } catch { return url; } }
+
+    // ── Render Views ──────────────────────────────────────────────────────────
+    function render() {
+      const tbody = document.getElementById('tbody');
+      const ids = Object.keys(siteData).map(Number);
+      if (!ids.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">Belum ada website yang dipantau.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      ids.forEach(id => {
+        const tr = document.createElement('tr');
+        tr.id = `row-${id}`;
+        tbody.appendChild(tr);
+        renderRow(id);
+      });
+      updateStats();
+    }
+
+    function renderRow(id) {
+      const site = siteData[id];
+      const res = resultData[id];
+      const hist = historyData[id] || [];
+      const tr = document.getElementById(`row-${id}`);
+      if (!site || !tr) return;
+
+      const status = res ? res.status : 'checking';
+      const lat = res ? res.latency : null;
+      const checkedAt = res ? res.checkedAt : null;
+      const port = res ? res.port : '—';
+      const host = hostname(site.url);
+      const ts = site.t_slow || 60;
+      const tv = site.t_very || 100;
+      const td = site.t_down || 200;
+
+      const sparkHtml = hist.map(h =>
+        `<div class="spark-bar" style="height:${sparkHeight(h.status, h.latency)}px;background:${sparkColor(h.status)};"></div>`
+      ).join('') + Array(20 - hist.length).fill(`<div class="spark-bar" style="height:3px;background:#1e2333;"></div>`).join('');
+
+      const latHtml = lat
+        ? `<div class="lat-wrap"><div class="lat-bar-bg"><div class="lat-bar" style="width:${latBarWidth(lat, td)}%;background:${latBarColor(status)};"></div></div><span class="lat-val ${latClass(lat, status)}">${lat} ms</span></div>`
+        : `<span class="lat-val err">${status === 'checking' ? '…' : status === 'timeout' ? '>'+td+'ms' : 'Gagal'}</span>`;
+
+      tr.className = status === 'checking' ? 'checking' : '';
+      tr.innerHTML = `
+        <td><span class="badge ${status}"><span class="status-dot"></span>${statusLabel(status)}</span></td>
+        <td><div class="site-name">${site.label || host}</div><div class="site-url">${site.url}</div></td>
+        <td><span class="port-info">${host} : ${port}</span></td>
+        <td>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span style="font-size:10px; color:var(--blue); font-family:sans-serif; border-bottom:1px dashed var(--dim);">${ts}/${tv}/${td}</span>
+            <button class="chk-btn" style="padding:4px 8px; font-size:11px;" onclick="openThresholdModal(${id})" title="Klik untuk edit limit">Edit</button>
+          </div>
+        </td>
+        <td>${latHtml}</td>
+        <td><div class="spark">${sparkHtml}</div></td>
+        <td><span class="time-cell" data-ts="${checkedAt || ''}">${timeAgo(checkedAt)}</span></td>
+        <td style="display:flex;gap:4px;align-items:center;">
+          <button class="chk-btn" onclick="manualCheck(${id})" title="Cek sekarang">↻</button>
+          <button class="del-btn" onclick="removeSite(${id})" title="Hapus">✕</button>
+        </td>`;
+    }
+
+    function updateStats() {
+      const all = Object.values(resultData);
+      const total = Object.keys(siteData).length;
+      const up = all.filter(r => r && r.status.startsWith('up')).length;
+      const down = all.filter(r => r && (r.status === 'down' || r.status === 'timeout')).length;
+      const lats = all.filter(r => r && r.latency).map(r => r.latency);
+      const avg = lats.length ? Math.round(lats.reduce((a, b) => a + b, 0) / lats.length) : null;
+      
+      document.getElementById('sTotal').textContent = total;
+      document.getElementById('sUp').textContent = up;
+      document.getElementById('sDown').textContent = down;
+      document.getElementById('sAvg').textContent = avg ? avg + ' ms' : '—';
+      document.getElementById('sUptime').textContent = total ? Math.round((up / total) * 100) + '%' : '—';
+    }
+
+    // ── Actions Handlers ──────────────────────────────────────────────────────
+    function addSite() {
+      let val = document.getElementById('addInput').value.trim();
+      let t_slow = parseInt(document.getElementById('tSlow').value.trim()) || 60;
+      let t_very = parseInt(document.getElementById('tVery').value.trim()) || 100;
+      let t_down = parseInt(document.getElementById('tDown').value.trim()) || 200;
+      
+      if (!val) return;
+      if (!val.startsWith('http')) val = 'https://' + val;
+
+      const newId = Date.now();
+      const host = hostname(val);
+
+      siteData[newId] = { id: newId, url: val, label: host, t_slow, t_very, t_down };
+      resultData[newId] = { id: newId, url: val, label: host, status: 'checking', latency: null, port: 443, checkedAt: Date.now() };
+      historyData[newId] = [];
+
+      document.getElementById('addInput').value = '';
+      
+      render();
+      setTimeout(() => { hitungSatuSiteDummy(newId); }, 800);
+    }
+    document.getElementById('addInput').addEventListener('keydown', e => { if (e.key === 'Enter') addSite(); });
+
+    function removeSite(id) {
+      if (!confirm('Hapus site ini dari monitoring?')) return;
+      delete siteData[id];
+      delete resultData[id];
+      delete historyData[id];
+      render();
+    }
+
+    function manualCheck(id) {
+      if (!resultData[id]) return;
+      resultData[id].status = 'checking';
+      resultData[id].latency = null;
+      renderRow(id);
+      setTimeout(() => { hitungSatuSiteDummy(id); }, 600);
+    }
+
+    function checkAll() {
+      Object.keys(siteData).forEach(id => {
+        resultData[id].status = 'checking';
+        resultData[id].latency = null;
+        renderRow(id);
+        setTimeout(() => { hitungSatuSiteDummy(id); }, Math.random() * 800);
+      });
+    }
+
+    function setGlobalInterval() {
+      globalInterval = parseInt(document.getElementById('intervalSel').value);
+      startAutoCheckLoop();
+    }
+
+    // ── Threshold Modal Handlers ──────────────────────────────────────────────
+    function openThresholdModal(id) {
+      const site = siteData[id];
+      if (!site) return;
+      editingThresholdId = id;
+      document.getElementById('modalTSlow').value = site.t_slow || 60;
+      document.getElementById('modalTVery').value = site.t_very || 100;
+      document.getElementById('modalTDown').value = site.t_down || 200;
+      document.getElementById('thresholdModal').classList.remove('hidden');
+    }
+
+    function cancelEditThreshold() {
+      document.getElementById('thresholdModal').classList.add('hidden');
+      editingThresholdId = null;
+    }
+
+    function saveThreshold() {
+      const id = editingThresholdId;
+      if (!id) return;
+      const t_slow = parseInt(document.getElementById('modalTSlow').value, 10);
+      const t_very = parseInt(document.getElementById('modalTVery').value, 10);
+      const t_down = parseInt(document.getElementById('modalTDown').value, 10);
+      
+      if ([t_slow, t_very, t_down].some(v => isNaN(v) || v <= 0)) {
+        return alert('Format salah! Gunakan angka valid lebih besar dari 0.');
+      }
+
+      siteData[id].t_slow = t_slow;
+      siteData[id].t_very = t_very;
+      siteData[id].t_down = t_down;
+
+      cancelEditThreshold();
+      renderRow(id);
+    }
+
+    // ── Notifikasi & Log Masalah Realtime Voice ───────────────────────────────
+    function toggleNotifications() {
+      if (!('Notification' in window)) { alert('Browser tidak mendukung notifikasi.'); return; }
+      if (Notification.permission === 'granted') {
+        notificationsEnabled = !notificationsEnabled;
+        updateNotifBtn();
+      } else {
+        Notification.requestPermission().then(p => { 
+          if (p === 'granted') { notificationsEnabled = true; } else { notificationsEnabled = false; }
+          updateNotifBtn();
+        });
+      }
+    }
+
+    function updateNotifBtn() {
+      const btn = document.getElementById('notifBtn');
+      btn.textContent = notificationsEnabled ? '🔔 On' : '🔔 Off';
+      btn.style.color = notificationsEnabled ? 'var(--blue)' : '';
+      btn.style.borderColor = notificationsEnabled ? 'var(--blue)' : '';
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = soundEnabled ? '🔊 On' : '🔊 Off';
+      btn.style.color = soundEnabled ? 'var(--blue)' : '';
+      btn.style.borderColor = soundEnabled ? 'var(--blue)' : '';
+      if (!soundEnabled && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function handleStatusChange(d) {
+      const prev = lastStatus[d.id];
+      const current = d.status;
+      lastStatus[d.id] = current;
+      const isBad = s => ['down', 'timeout', 'up_slow', 'up_veryslow'].includes(s);
+
+      if (isBad(current) && (!prev || prev !== current)) {
+        addAlertLog(d.label, current, d.latency);
+        if (notificationsEnabled) new Notification(`⚠️ Masalah: ${d.label}`, { body: `${statusLabel(current)}${d.latency ? ' (' + d.latency + 'ms)' : ''}` });
+      } else if (prev && isBad(prev) && current === 'up_fast') {
+        addAlertLog(d.label, 'up_fast');
+        if (soundEnabled && prev === 'timeout') {
+          speakText(`${d.label} kembali normal setelah timeout.`);
+        }
+        if (notificationsEnabled) new Notification(`✅ Kembali Normal: ${d.label}`, { body: 'Website merespon dengan cepat kembali.' });
+      }
+    }
+
+    function addAlertLog(label, status, latency) {
+      const list = document.getElementById('alertList');
+      const placeholder = document.getElementById('noAlertPlaceholder');
+      if (placeholder) placeholder.remove();
+
+      const type = status === 'up_fast' ? 'good' : (status === 'up_slow' ? 'warn' : 'bad');
+      const item = document.createElement('div');
+      item.className = `alert-item ${type}`;
+      
+      const msg = status === 'up_fast'
+        ? `<b>${label}</b> kembali normal.`
+        : `<b>${label}</b> bermasalah: ${statusLabel(status)}${latency ? ' (<b>' + latency + 'ms</b>)' : ''}`;
+      
+      item.innerHTML = `<div class="alert-time">${new Date().toLocaleTimeString('id-ID')}</div><div class="alert-msg">${msg}</div>`;
+      list.prepend(item);
+      
+      if (list.children.length > 50) list.lastChild.remove();
+
+      if (status === 'timeout' && soundEnabled) {
+        speakText(`${label} mengalami kendala timeout.`);
+      }
+    }
+
+    function speakText(text) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel(); // matikan antrean voice sebelumnya
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'id-ID';
+        if (_speechVoice) u.voice = _speechVoice;
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      } catch (e) { console.warn(e); }
+    }
+
+    function clearAlerts() {
+      document.getElementById('alertList').innerHTML = '<div id="noAlertPlaceholder" style="text-align:center;color:var(--dim);font-size:11px;margin-top:20px;font-family:sans-serif;">Belum ada laporan masalah.</div>';
+    }
+
+    // Loop interval update teks timestamp 'timeAgo' di tabel secara berkala
+    setInterval(() => {
+      document.querySelectorAll('[data-ts]').forEach(el => {
+        const ts = parseInt(el.dataset.ts);
+        if (ts) el.textContent = timeAgo(ts);
+      });
+    }, 4000);
+  </script>
+</body>
+</html>
